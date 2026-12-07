@@ -76,37 +76,6 @@ export const viewport: Viewport = {
   themeColor: "#111315",
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  "@id": `${siteUrl}/#profile`,
-  url: `${siteUrl}/`,
-  name: siteTitle,
-  description: siteDescription,
-
-  mainEntity: {
-    "@type": "Person",
-    "@id": `${siteUrl}/#person`,
-    name: "Clyde Xander Nazal",
-    alternateName: "Clyde Nazal",
-    url: `${siteUrl}/`,
-    jobTitle: "Cloud and IT Professional",
-    description: siteDescription,
-
-    knowsAbout: [
-      "Amazon Web Services",
-      "Cloud Computing",
-      "Cloud Infrastructure",
-      "Solutions Architecture",
-      "Linux Administration",
-      "Microsoft 365",
-      "Technical Support",
-      "Cybersecurity",
-      "Web Development",
-    ],
-  },
-};
-
 export default function RootLayout({
   children,
 }: LayoutProps<"/">) {
@@ -115,18 +84,7 @@ export default function RootLayout({
       lang="en"
       className={`${sourceSans.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
-      <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(
-              /</g,
-              "\\u003c"
-            ),
-          }}
-        />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

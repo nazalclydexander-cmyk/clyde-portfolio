@@ -11,6 +11,14 @@ import { DEFAULT_FOOTER_SETTINGS, FOOTER_SETTINGS_PUBLIC_SELECT, FOOTER_SETTINGS
 import { supabase } from "@/lib/supabase";
 import { connection } from "next/server";
 
+const siteUrl = "https://clydenazal-portfolio.vercel.app";
+
+const siteTitle =
+  "Clyde Xander Nazal | Cloud & IT Professional";
+
+const siteDescription =
+  "Explore the professional portfolio of Clyde Xander Nazal, an AWS-certified IT professional specializing in cloud infrastructure, solutions architecture, technical support, and web development in the Philippines.";
+
 type Project = {
   id: string;
   title: string;
@@ -98,150 +106,196 @@ export default async function Home() {
     return groups;
   }, {});
 
+  // Use the personal profile links, not the fallback project repository.
+  const sameAs = [portfolioProfile?.github_url, portfolioProfile?.linkedin_url]
+    .filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url.trim()))
+    .map((url) => url.trim());
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": `${siteUrl}/#profile`,
+    url: `${siteUrl}/`,
+    name: siteTitle,
+    description: siteDescription,
+
+    mainEntity: {
+      "@type": "Person",
+      "@id": `${siteUrl}/#person`,
+      name: "Clyde Xander Nazal",
+      alternateName: "Clyde Nazal",
+      url: `${siteUrl}/`,
+      jobTitle: "Cloud and IT Professional",
+      description: siteDescription,
+
+      ...(sameAs.length > 0 ? { sameAs } : {}),
+
+      knowsAbout: [
+        "Amazon Web Services",
+        "Cloud Computing",
+        "Cloud Infrastructure",
+        "Solutions Architecture",
+        "Linux Administration",
+        "Microsoft 365",
+        "Technical Support",
+        "Cybersecurity",
+        "Web Development",
+      ],
+    },
+  };
+
   return (
-    <main id="top" className="portfolio-shell">
-      <a className="skip-link" href="#hero-title">Skip to main content</a>
-      <PublicNavbar displayName={heroName} focus={heroFocus} githubUrl={githubUrl} linkedinUrl={linkedinUrl} />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <main id="top" className="portfolio-shell">
+        <a className="skip-link" href="#hero-title">Skip to main content</a>
+        <PublicNavbar displayName={heroName} focus={heroFocus} githubUrl={githubUrl} linkedinUrl={linkedinUrl} />
 
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="site-container hero-inner">
-          <div className="hero-copy-column">
-            <p className="availability">{heroAvailability}{heroLocation ? ` / ${heroLocation}` : ""}</p>
-            <h1 id="hero-title">{heroHeadline}</h1>
-            <p className="hero-copy">{heroBio}</p>
-            <div className="hero-actions">
-              <a className="button" href="#contact">Contact</a>
-              <a className="button button-secondary" href="#projects">View projects</a>
-              {githubUrl ? <a className="button button-secondary" href={githubUrl} target="_blank" rel="noopener noreferrer"><GithubIcon className="icon-sm" />GitHub</a> : null}
-              {linkedinUrl ? <a className="button button-secondary" href={linkedinUrl} target="_blank" rel="noopener noreferrer"><LinkedinIcon className="icon-sm" />LinkedIn</a> : null}
-            </div>
-          </div>
-
-          <div className="hero-side-column">
-            {hasPortrait ? (
-              <DirectionalPortrait
-                neutralSrc={portfolioProfile?.profile_image_url || ""}
-                alt={`${heroName} profile portrait`}
-                caption={heroName}
-                sources={directionalPortraitSources}
-                enabled={portfolioProfile?.portrait_interaction_enabled ?? true}
-              />
-            ) : (
-              <div className="hero-monogram" aria-label={heroName}>
-                <strong>{heroName}</strong>
-                <p>Cloud, infrastructure, and web systems</p>
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="site-container hero-inner">
+            <div className="hero-copy-column">
+              <p className="availability">{heroAvailability}{heroLocation ? ` / ${heroLocation}` : ""}</p>
+              <h1 id="hero-title">{heroHeadline}</h1>
+              <p className="hero-copy">{heroBio}</p>
+              <div className="hero-actions">
+                <a className="button" href="#contact">Contact</a>
+                <a className="button button-secondary" href="#projects">View projects</a>
+                {githubUrl ? <a className="button button-secondary" href={githubUrl} target="_blank" rel="noopener noreferrer"><GithubIcon className="icon-sm" />GitHub</a> : null}
+                {linkedinUrl ? <a className="button button-secondary" href={linkedinUrl} target="_blank" rel="noopener noreferrer"><LinkedinIcon className="icon-sm" />LinkedIn</a> : null}
               </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section id="about" className="section">
-        <div className="site-container intro-grid">
-          <div className="section-heading">
-            <h2>Technical breadth that stays grounded in business reality.</h2>
-          </div>
-          <div className="intro-copy">
-            <p>
-              My work covers technical support, cloud infrastructure, operations, and web delivery. I focus on systems that are easier to run, easier to support, and useful to the people depending on them.
-            </p>
-            <p>
-              Whether the need is a stronger internal workflow, a cleaner web presence, or a more dependable setup behind the scenes, I aim to make the work feel stable, intentional, and worth trusting.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="skills" className="section">
-        <div className="site-container section-grid">
-          <div className="section-heading">
-            <h2>A working toolkit across support, systems, cloud, and delivery.</h2>
-            <p>This reflects the range I use to diagnose issues, build solutions, and keep systems workable over time.</p>
-          </div>
-
-          <div className="skills-board">
-            {Object.keys(groupedSkills).length ? Object.entries(groupedSkills).map(([category, items]) => (
-              <section className="skill-group" key={category}>
-                <div className="skill-group-heading">
-                  <h3>{category}</h3>
-                </div>
-                <div className="skill-items">
-                  {items.map((skill) => <span className="skill-item" key={skill.id}>{skill.name}</span>)}
-                </div>
-              </section>
-            )) : <p className="muted">No skills added yet.</p>}
-          </div>
-        </div>
-      </section>
-
-      <CertificationsSection certifications={certifications} />
-
-      <section id="projects" className="section section-muted">
-        <div className="site-container">
-          <div className="section-heading">
-            <h2>Projects I&apos;ve recently worked on.</h2>
-          </div>
-
-          {featuredProject ? (
-            <div className="case-studies">
-              <FeaturedProject project={featuredProject} />
-              {additionalProjects.length > 0 ? (
-                <div className="case-study-list">
-                  {additionalProjects.map((project) => <ProjectCaseStudy key={project.id} project={project} />)}
-                </div>
-              ) : null}
             </div>
-          ) : <div className="empty-state">No projects available yet.</div>}
-        </div>
-      </section>
 
-      <section id="contact" className="section">
-        <div className="site-container contact-grid">
-          <div className="contact-aside">
+            <div className="hero-side-column">
+              {hasPortrait ? (
+                <DirectionalPortrait
+                  neutralSrc={portfolioProfile?.profile_image_url || ""}
+                  alt={`${heroName} profile portrait`}
+                  caption={heroName}
+                  sources={directionalPortraitSources}
+                  enabled={portfolioProfile?.portrait_interaction_enabled ?? true}
+                />
+              ) : (
+                <div className="hero-monogram" aria-label={heroName}>
+                  <strong>{heroName}</strong>
+                  <p>Cloud, infrastructure, and web systems</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section id="about" className="section">
+          <div className="site-container intro-grid">
             <div className="section-heading">
-              <h2>Let&apos;s talk about the role, system, or business problem you need solved.</h2>
-              <p>I am open to full-time opportunities, contract work, and practical projects where reliability matters.</p>
+              <h2>Technical breadth that stays grounded in business reality.</h2>
             </div>
-
-            <p className="contact-note">Share the context, what needs improving, and any constraints you are working with. I&apos;ll read it directly and respond with care.</p>
-          </div>
-
-          <div className="contact-panel">
-            <ContactForm />
-          </div>
-        </div>
-      </section>
-
-      {footerSettings.enabled ? (
-        <footer className="footer">
-          <div className="site-container footer-inner">
-            <div>
-              <div className="footer-title">{footerSettings.title?.trim() || DEFAULT_FOOTER_SETTINGS.title}</div>
-              <p className="footer-subtitle">{footerSettings.subtitle?.trim() || buildFooterSubtitle(portfolioProfile)}</p>
-            </div>
-            <div className="footer-links">
-              {footerSettings.show_about_link ? <a href="#about">About</a> : null}
-              {footerSettings.show_capabilities_link ? <a href="#skills">Capabilities</a> : null}
-              {footerSettings.show_certifications_link && certifications.length > 0 ? <a href="#certifications">Certifications</a> : null}
-              {footerSettings.show_work_link ? <a href="#projects">Work</a> : null}
-              {footerSettings.show_contact_link ? <a href="#contact">Contact</a> : null}
-              {footerSettings.show_github_link && githubUrl ? (
-                <a href={githubUrl} target="_blank" rel="noopener noreferrer">
-                  <GithubIcon className="icon-sm" />
-                  GitHub
-                </a>
-              ) : null}
-              {linkedinUrl ? (
-                <a href={linkedinUrl} target="_blank" rel="noopener noreferrer">
-                  <LinkedinIcon className="icon-sm" />
-                  LinkedIn
-                </a>
-              ) : null}
+            <div className="intro-copy">
+              <p>
+                My work covers technical support, cloud infrastructure, operations, and web delivery. I focus on systems that are easier to run, easier to support, and useful to the people depending on them.
+              </p>
+              <p>
+                Whether the need is a stronger internal workflow, a cleaner web presence, or a more dependable setup behind the scenes, I aim to make the work feel stable, intentional, and worth trusting.
+              </p>
             </div>
           </div>
-        </footer>
-      ) : null}
-    </main>
+        </section>
+
+        <section id="skills" className="section">
+          <div className="site-container section-grid">
+            <div className="section-heading">
+              <h2>A working toolkit across support, systems, cloud, and delivery.</h2>
+              <p>This reflects the range I use to diagnose issues, build solutions, and keep systems workable over time.</p>
+            </div>
+
+            <div className="skills-board">
+              {Object.keys(groupedSkills).length ? Object.entries(groupedSkills).map(([category, items]) => (
+                <section className="skill-group" key={category}>
+                  <div className="skill-group-heading">
+                    <h3>{category}</h3>
+                  </div>
+                  <div className="skill-items">
+                    {items.map((skill) => <span className="skill-item" key={skill.id}>{skill.name}</span>)}
+                  </div>
+                </section>
+              )) : <p className="muted">No skills added yet.</p>}
+            </div>
+          </div>
+        </section>
+
+        <CertificationsSection certifications={certifications} />
+
+        <section id="projects" className="section section-muted">
+          <div className="site-container">
+            <div className="section-heading">
+              <h2>Projects I&apos;ve recently worked on.</h2>
+            </div>
+
+            {featuredProject ? (
+              <div className="case-studies">
+                <FeaturedProject project={featuredProject} />
+                {additionalProjects.length > 0 ? (
+                  <div className="case-study-list">
+                    {additionalProjects.map((project) => <ProjectCaseStudy key={project.id} project={project} />)}
+                  </div>
+                ) : null}
+              </div>
+            ) : <div className="empty-state">No projects available yet.</div>}
+          </div>
+        </section>
+
+        <section id="contact" className="section">
+          <div className="site-container contact-grid">
+            <div className="contact-aside">
+              <div className="section-heading">
+                <h2>Let&apos;s talk about the role, system, or business problem you need solved.</h2>
+                <p>I am open to full-time opportunities, contract work, and practical projects where reliability matters.</p>
+              </div>
+
+              <p className="contact-note">Share the context, what needs improving, and any constraints you are working with. I&apos;ll read it directly and respond with care.</p>
+            </div>
+
+            <div className="contact-panel">
+              <ContactForm />
+            </div>
+          </div>
+        </section>
+
+        {footerSettings.enabled ? (
+          <footer className="footer">
+            <div className="site-container footer-inner">
+              <div>
+                <div className="footer-title">{footerSettings.title?.trim() || DEFAULT_FOOTER_SETTINGS.title}</div>
+                <p className="footer-subtitle">{footerSettings.subtitle?.trim() || buildFooterSubtitle(portfolioProfile)}</p>
+              </div>
+              <div className="footer-links">
+                {footerSettings.show_about_link ? <a href="#about">About</a> : null}
+                {footerSettings.show_capabilities_link ? <a href="#skills">Capabilities</a> : null}
+                {footerSettings.show_certifications_link && certifications.length > 0 ? <a href="#certifications">Certifications</a> : null}
+                {footerSettings.show_work_link ? <a href="#projects">Work</a> : null}
+                {footerSettings.show_contact_link ? <a href="#contact">Contact</a> : null}
+                {footerSettings.show_github_link && githubUrl ? (
+                  <a href={githubUrl} target="_blank" rel="noopener noreferrer">
+                    <GithubIcon className="icon-sm" />
+                    GitHub
+                  </a>
+                ) : null}
+                {linkedinUrl ? (
+                  <a href={linkedinUrl} target="_blank" rel="noopener noreferrer">
+                    <LinkedinIcon className="icon-sm" />
+                    LinkedIn
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          </footer>
+        ) : null}
+      </main>
+    </>
   );
 }
 
