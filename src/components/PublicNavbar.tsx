@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -7,7 +8,7 @@ const links = [
   { href: "#about", label: "About" },
   { href: "#skills", label: "Capabilities" },
   { href: "#certifications", label: "Certifications" },
-  { href: "#projects", label: "Work" },
+  { href: "#projects", label: "Projects" },
   { href: "#contact", label: "Contact" },
 ];
 
